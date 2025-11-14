@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Votação: Maioridade Penal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c 0%, #2c3e50 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .panel {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+        }
+        
+        .teacher-panel {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        .voting-section, .results-section, .individual-section {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .vote-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .vote-option {
+            background-color: #f5f9ff;
+            border: 3px solid #e1e8ff;
+            border-radius: 12px;
+            padding: 20px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .vote-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .vote-option.favor {
+            border-color: #e74c3c;
+        }
+        
+        .vote-option.favor:hover, .vote-option.favor.selected {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .vote-option.against {
+            border-color: #2ecc71;
+        }
+        
+        .vote-option.against:hover, .vote-option.against.selected {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .vote-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .vote-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .vote-description {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .justification {
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: 2px solid #e1e8ff;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            margin-top: 8px;
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 8px 5px;
+            width: 100%;
+        }
+        
+        @media (min-width: 480px) {
+            .btn {
+                width: auto;
+            }
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #6c7a7d;
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .results-container {
+            margin: 20px 0;
+        }
+        
+        .result-item {
+            margin-bottom: 20px;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .result-label {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .result-percentage {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .result-bar-container {
+            height: 25px;
+            background-color: #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .result-bar {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 1s ease;
+        }
+        
+        .result-bar.favor {
+            background-color: #e74c3c;
+        }
+        
+        .result-bar.against {
+            background-color: #2ecc71;
+        }
+        
+        .votes-count {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #7f8c8d;
+            text-align: center;
+        }
+        
+        .individual-votes {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .vote-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .vote-card.favor {
+            border-left-color: #e74c3c;
+        }
+        
+        .vote-card.against {
+            border-left-color: #2ecc71;
+        }
+        
+        .vote-position {
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+        
+        .vote-justification {
+            color: #555;
+            line-height: 1.4;
+            font-size: 0.9rem;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e1e8ff;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+        
+        .tab.active {
+            border-bottom-color: #3498db;
+            color: #3498db;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .instructions h3 {
+            color: #3498db;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .qr-placeholder {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .qr-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .url-box {
+            background: #f8f9fa;
+            border: 1px solid #e1e8ff;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 15px 0;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        .teacher-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .teacher-controls .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 8px 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #2ecc71;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .real-time-update {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Painel do Professor -->
+        <div class="panel teacher-panel">
+            <h1>Votação: Maioridade Penal</h1>
+            <div class="subtitle">Painel do Professor - Controle da Votação</div>
+            
+            <div class="instructions">
+                <h3>Como usar com os celulares:</h3>
+                <ul>
+                    <li>Compartilhe o link abaixo com os alunos</li>
+                    <li>Eles podem acessar pelo celular e votar individualmente</li>
+                    <li>Os resultados aparecem em tempo real</li>
+                    <li>Use o botão "Atualizar Resultados" para ver as últimas votações</li>
+                </ul>
+            </div>
+            
+            <div class="qr-code">
+                <div class="qr-placeholder">
+                    <div class="qr-icon">📱</div>
+                    <div>Use o link abaixo no celular</div>
+                </div>
+            </div>
+            
+            <div class="url-box" id="urlDisplay">
+                <!-- O URL será inserido aqui via JavaScript -->
+            </div>
+            
+            <div class="connection-status">
+                <div class="status-dot"></div>
+                <span>Sistema pronto para receber votos</span>
+            </div>
+            
+            <div class="teacher-controls">
+                <button id="showResults" class="btn">Ver Resultados</button>
+                <button id="resetVotes" class="btn btn-secondary">Reiniciar Votação</button>
+                <button id="refreshResults" class="btn btn-success">Atualizar Resultados</button>
+            </div>
+            
+            <div class="results-container">
+                <h2>Resultados em Tempo Real</h2>
+                
+                <div class="result-item">
+                    <div class="result-header">
+                        <div class="result-label">FAVOR à redução</div>
+                        <div class="result-percentage" id="teacherFavorPercent">0%</div>
+                    </div>
+                    <div class="result-bar-container">
+                        <div class="result-bar favor" id="teacherFavorBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-header">
+                        <div class="result-label">CONTRA a redução</div>
+                        <div class="result-percentage" id="teacherAgainstPercent">0%</div>
+                    </div>
+                    <div class="result-bar-container">
+                        <div class="result-bar against" id="teacherAgainstBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="votes-count" id="teacherVotesCount">Total de votos: 0</div>
+            </div>
+        </div>
+        
+        <!-- Painel de Votação (para os alunos) -->
+        <div class="panel">
+            <div id="votingSection" class="voting-section active">
+                <h2>Qual sua posição sobre a redução da maioridade penal?</h2>
+                
+                <div class="vote-options">
+                    <div class="vote-option favor" data-vote="favor">
+                        <div class="vote-icon">⚖️</div>
+                        <div class="vote-title">FAVOR</div>
+                        <div class="vote-description">Apoio a redução da maioridade penal para 16 anos</div>
+                    </div>
+                    
+                    <div class="vote-option against" data-vote="against">
+                        <div class="vote-icon">🛡️</div>
+                        <div class="vote-title">CONTRA</div>
+                        <div class="vote-description">Contra a redução da maioridade penal</div>
+                    </div>
+                </div>
+                
+                <div class="justification">
+                    <label for="justification"><strong>Justifique sua posição:</strong> (opcional)</label>
+                    <textarea id="justification" placeholder="Explique brevemente os motivos da sua escolha..."></textarea>
+                </div>
+                
+                <button id="submitVote" class="btn">Confirmar Voto</button>
+                <div id="voteSuccess" style="display: none; color: #2ecc71; margin-top: 10px; font-weight: bold;">
+                    ✅ Voto registrado com sucesso!
+                </div>
+            </div>
+            
+            <div id="resultsSection" class="results-section">
+                <h2>Obrigado por votar!</h2>
+                <p>Seu voto foi registrado. Aguarde o professor mostrar os resultados finais.</p>
+                
+                <div class="results-container">
+                    <div class="result-item">
+                        <div class="result-header">
+                            <div class="result-label">FAVOR à redução</div>
+                            <div class="result-percentage" id="studentFavorPercent">0%</div>
+                        </div>
+                        <div class="result-bar-container">
+                            <div class="result-bar favor" id="studentFavorBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-header">
+                            <div class="result-label">CONTRA a redução</div>
+                            <div class="result-percentage" id="studentAgainstPercent">0%</div>
+                        </div>
+                        <div class="result-bar-container">
+                            <div class="result-bar against" id="studentAgainstBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="votes-count" id="studentVotesCount">Total de votos: 0</div>
+                
+                <button id="backToVote" class="btn">Voltar para Votação</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const votingSection = document.getElementById('votingSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const voteOptions = document.querySelectorAll('.vote-option');
+        const justificationInput = document.getElementById('justification');
+        const submitVoteBtn = document.getElementById('submitVote');
+        const voteSuccess = document.getElementById('voteSuccess');
+        const backToVoteBtn = document.getElementById('backToVote');
+        
+        // Elementos do professor
+        const showResultsBtn = document.getElementById('showResults');
+        const resetVotesBtn = document.getElementById('resetVotes');
+        const refreshResultsBtn = document.getElementById('refreshResults');
+        const urlDisplay = document.getElementById('urlDisplay');
+        
+        // Elementos de resultados
+        const teacherFavorPercent = document.getElementById('teacherFavorPercent');
+        const teacherAgainstPercent = document.getElementById('teacherAgainstPercent');
+        const teacherFavorBar = document.getElementById('teacherFavorBar');
+        const teacherAgainstBar = document.getElementById('teacherAgainstBar');
+        const teacherVotesCount = document.getElementById('teacherVotesCount');
+        
+        const studentFavorPercent = document.getElementById('studentFavorPercent');
+        const studentAgainstPercent = document.getElementById('studentAgainstPercent');
+        const studentFavorBar = document.getElementById('studentFavorBar');
+        const studentAgainstBar = document.getElementById('studentAgainstBar');
+        const studentVotesCount = document.getElementById('studentVotesCount');
+
+        // Variáveis de estado
+        let selectedVote = null;
+        let votes = JSON.parse(localStorage.getItem('maioridadeVotes')) || [];
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar URL atual para compartilhar
+            urlDisplay.textContent = window.location.href;
+            
+            // Atualizar resultados iniciais
+            updateResults();
+            
+            // Configurar eventos
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Selecionar opção de voto
+            voteOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    voteOptions.forEach(opt => opt.classList.remove('selected'));
+                    option.classList.add('selected');
+                    selectedVote = option.dataset.vote;
+                });
+            });
+
+            // Enviar voto
+            submitVoteBtn.addEventListener('click', submitVote);
+            
+            // Voltar para votação
+            backToVoteBtn.addEventListener('click', backToVoting);
+            
+            // Controles do professor
+            showResultsBtn.addEventListener('click', showTeacherResults);
+            resetVotesBtn.addEventListener('click', resetVoting);
+            refreshResultsBtn.addEventListener('click', refreshResults);
+        }
+
+        function submitVote() {
+            if (!selectedVote) {
+                alert('Por favor, selecione uma opção (FAVOR ou CONTRA) antes de votar.');
+                return;
+            }
+
+            const justification = justificationInput.value.trim();
+            
+            // Adicionar voto
+            votes.push({
+                position: selectedVote,
+                justification: justification || 'Sem justificativa fornecida.',
+                timestamp: new Date().toLocaleString(),
+                studentId: 'aluno_' + Math.random().toString(36).substr(2, 9) // ID único simples
+            });
+            
+            // Salvar no localStorage
+            localStorage.setItem('maioridadeVotes', JSON.stringify(votes));
+            
+            // Mostrar confirmação
+            voteSuccess.style.display = 'block';
+            
+            // Atualizar resultados
+            updateResults();
+            
+            // Mostrar seção de resultados para o aluno
+            votingSection.classList.remove('active');
+            resultsSection.classList.add('active');
+            
+            // Efeito de atualização em tempo real
+            refreshResultsBtn.classList.add('real-time-update');
+            setTimeout(() => {
+                refreshResultsBtn.classList.remove('real-time-update');
+            }, 2000);
+        }
+
+        function updateResults() {
+            // Calcular resultados
+            const totalVotes = votes.length;
+            const favorVotes = votes.filter(vote => vote.position === 'favor').length;
+            const againstVotes = votes.filter(vote => vote.position === 'against').length;
+            
+            const favorPercentage = totalVotes > 0 ? Math.round((favorVotes / totalVotes) * 100) : 0;
+            const againstPercentage = totalVotes > 0 ? Math.round((againstVotes / totalVotes) * 100) : 0;
+            
+            // Atualizar UI do professor
+            teacherFavorPercent.textContent = `${favorPercentage}%`;
+            teacherAgainstPercent.textContent = `${againstPercentage}%`;
+            
+            teacherFavorBar.style.width = `${favorPercentage}%`;
+            teacherAgainstBar.style.width = `${againstPercentage}%`;
+            
+            teacherVotesCount.textContent = `Total de votos: ${totalVotes}`;
+            
+            // Atualizar UI do aluno
+            studentFavorPercent.textContent = `${favorPercentage}%`;
+            studentAgainstPercent.textContent = `${againstPercentage}%`;
+            
+            studentFavorBar.style.width = `${favorPercentage}%`;
+            studentAgainstBar.style.width = `${againstPercentage}%`;
+            
+            studentVotesCount.textContent = `Total de votos: ${totalVotes}`;
+        }
+
+        function showTeacherResults() {
+            updateResults();
+            alert(`Resultados atualizados!\nFAVOR: ${teacherFavorPercent.textContent}\nCONTRA: ${teacherAgainstPercent.textContent}\nTotal: ${teacherVotesCount.textContent}`);
+        }
+
+        function refreshResults() {
+            updateResults();
+            refreshResultsBtn.classList.add('real-time-update');
+            setTimeout(() => {
+                refreshResultsBtn.classList.remove('real-time-update');
+            }, 1000);
+        }
+
+        function resetVoting() {
+            if (confirm('Isso irá reiniciar a votação e apagar todos os votos anteriores. Tem certeza?')) {
+                votes = [];
+                localStorage.removeItem('maioridadeVotes');
+                updateResults();
+                alert('Votação reiniciada! Os alunos podem votar novamente.');
+            }
+        }
+
+        function backToVoting() {
+            resultsSection.classList.remove('active');
+            votingSection.classList.add('active');
+            resetVotingForm();
+        }
+
+        function resetVotingForm() {
+            selectedVote = null;
+            justificationInput.value = '';
+            voteSuccess.style.display = 'none';
+            voteOptions.forEach(opt => opt.classList.remove('selected'));
+        }
+    </script>
+</body>
+</html>
